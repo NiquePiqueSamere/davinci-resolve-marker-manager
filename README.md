@@ -6,7 +6,7 @@
 Conçu pour accélérer le montage, l'étalonnage et le suivi des retours clients timecodés.
  
 ![Python](https://img.shields.io/badge/Python-3.6%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![DaVinci Resolve](https://img.shields.io/badge/DaVinci%20Resolve-18%20%7C%2019%20%7C%2020-E5A93C?style=for-the-badge)
+![DaVinci Resolve](https://img.shields.io/badge/DaVinci%20Resolve-18%21%7C%2019%20%7C%2020-E5A93C?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-28282E?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-1FB558?style=for-the-badge)
  
