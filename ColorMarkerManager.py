@@ -219,6 +219,7 @@ class MarkerManagerApp:
         RoundedButton(bar1, text="◀ Préc.", width=74, command=lambda: self.navigate_marker(-1), **gold_opts).pack(side="left", padx=(0, 5))
         RoundedButton(bar1, text="Suiv. ▶", width=74, command=lambda: self.navigate_marker(1), **gold_opts).pack(side="left", padx=(0, 10))
 
+        ttk.Label(bar1, text="Créer :").pack(side="left", padx=(2, 4))
         self.new_color = ttk.Combobox(bar1, values=COLORS, state="readonly", width=10)
         self.new_color.set("Red")
         self.new_color.pack(side="left", padx=(0, 6))
