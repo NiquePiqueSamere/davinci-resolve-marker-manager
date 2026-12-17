@@ -1,12 +1,10 @@
+# Color Marker Manager — DaVinci Resolve Studio
 ![Python](https://shields.io)
 ![DaVinci Resolve](https://shields.io)
 ![Platform](https://shields.io)
 ![License](https://shields.io)
 
 ![Aperçu de l'interface](assets/preview.png)
-
-
-# Color Marker Manager — DaVinci Resolve Studio
 
 
 
