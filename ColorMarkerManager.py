@@ -9,7 +9,12 @@ import sys
 try:
     import DaVinciResolveScript as dvr
 except ImportError:
-    sys.path.append(r"C:\ProgramData\Blackmagic Design\DaVinci Resolve\Support\Developer\Scripting\Modules")
+    if sys.platform == "darwin":
+        sys.path.append("/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting/Modules")
+    elif sys.platform.startswith("linux"):
+        sys.path.append("/opt/resolve/Developer/Scripting/Modules")
+    else:
+        sys.path.append(r"C:\ProgramData\Blackmagic Design\DaVinci Resolve\Support\Developer\Scripting\Modules")
     import DaVinciResolveScript as dvr
 
 MARKER_COLORS = {
@@ -36,9 +41,27 @@ BORDER_COLOR = "#141417"
 
 CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".resolve_marker_manager.json")
 
+# --- Fonts: same look on Windows / macOS / Linux ---
+# Tk point sizes render ~25% smaller on macOS (72 dpi) than on Windows (96 dpi),
+# so sizes are scaled up on macOS.
+if sys.platform == "darwin":
+    FONT_UI, FONT_MONO, FONT_SCALE = "Helvetica Neue", "Menlo", 4 / 3
+elif sys.platform.startswith("linux"):
+    FONT_UI, FONT_MONO, FONT_SCALE = "DejaVu Sans", "DejaVu Sans Mono", 1.0
+else:
+    FONT_UI, FONT_MONO, FONT_SCALE = "Segoe UI", "Consolas", 1.0
+
+def ui_font(size, weight=None):
+    size = round(size * FONT_SCALE)
+    return (FONT_UI, size, weight) if weight else (FONT_UI, size)
+
+def mono_font(size, weight=None):
+    size = round(size * FONT_SCALE)
+    return (FONT_MONO, size, weight) if weight else (FONT_MONO, size)
+
 class RoundedButton(tk.Canvas):
     def __init__(self, parent, text, command=None, bg_color=BG_PANEL, fg_color=FG_TEXT,
-                 hover_color=BG_HOVER, active_color=BG_INPUT, radius=10, width=None, height=28, font=("Segoe UI", 9)):
+                 hover_color=BG_HOVER, active_color=BG_INPUT, radius=10, width=None, height=28, font=ui_font(9)):
         parent_bg = parent.cget("background") if isinstance(parent, (tk.Tk, tk.Frame, tk.Canvas)) else BG_PANEL
         if width is None:
             width = max(36, len(text) * 8 + 20)
@@ -110,8 +133,8 @@ class MarkerManagerApp:
         self.resolve = dvr.scriptapp("Resolve")
         if not self.resolve:
             messagebox.showerror(
-                "Erreur",
-                "Impossible de se connecter à DaVinci Resolve.\nVérifie 'External scripting using: Local' dans les Préférences."
+                "Error",
+                "Unable to connect to DaVinci Resolve.\nCheck 'External scripting using: Local' in Preferences."
             )
             sys.exit(1)
 
@@ -173,20 +196,20 @@ class MarkerManagerApp:
 
         style.configure(".", background=BG_MAIN, foreground=FG_TEXT, fieldbackground=BG_INPUT,
                         bordercolor=BORDER_COLOR, darkcolor=BORDER_COLOR, lightcolor=BG_PANEL,
-                        troughcolor=BG_INPUT, font=("Segoe UI", 9))
+                        troughcolor=BG_INPUT, font=ui_font(9))
         style.configure("TFrame", background=BG_MAIN)
         style.configure("Panel.TFrame", background=BG_PANEL)
         style.configure("TLabel", background=BG_MAIN, foreground=FG_TEXT)
         style.configure("Panel.TLabel", background=BG_PANEL, foreground=FG_TEXT)
-        style.configure("Status.TLabel", background=BG_MAIN, foreground=FG_MUTED, font=("Segoe UI", 8))
+        style.configure("Status.TLabel", background=BG_MAIN, foreground=FG_MUTED, font=ui_font(8))
 
         style.configure("TLabelframe", background=BG_PANEL, bordercolor=BORDER_COLOR, relief="solid")
-        style.configure("TLabelframe.Label", background=BG_PANEL, foreground=ACCENT_GOLD, font=("Segoe UI", 8, "bold"))
+        style.configure("TLabelframe.Label", background=BG_PANEL, foreground=ACCENT_GOLD, font=ui_font(8, "bold"))
 
         style.configure("TButton", background=BG_PANEL, foreground=FG_TEXT, bordercolor=BORDER_COLOR, padding=(9, 4), relief="flat")
         style.map("TButton", background=[("active", BG_HOVER), ("pressed", BG_INPUT)])
 
-        style.configure("Gold.TButton", background=ACCENT_GOLD, foreground="#141417", font=("Segoe UI", 9, "bold"), padding=(10, 4))
+        style.configure("Gold.TButton", background=ACCENT_GOLD, foreground="#141417", font=ui_font(9, "bold"), padding=(10, 4))
         style.map("Gold.TButton", background=[("active", ACCENT_GOLD_HOVER), ("pressed", ACCENT_GOLD_PRESSED)])
 
         style.configure("TCheckbutton", background=BG_MAIN, foreground=FG_TEXT, indicatorbackground=BG_INPUT, indicatorforeground=ACCENT_GOLD)
@@ -202,33 +225,33 @@ class MarkerManagerApp:
         self.root.option_add("*TCombobox*Listbox.selectForeground", "#141417")
 
         style.configure("Treeview", background=BG_INPUT, foreground=FG_TEXT, fieldbackground=BG_INPUT, bordercolor=BORDER_COLOR, rowheight=26)
-        style.configure("Treeview.Heading", background=BG_PANEL, foreground=FG_MUTED, bordercolor=BORDER_COLOR, font=("Segoe UI", 8, "bold"), relief="flat")
+        style.configure("Treeview.Heading", background=BG_PANEL, foreground=FG_MUTED, bordercolor=BORDER_COLOR, font=ui_font(8, "bold"), relief="flat")
         style.map("Treeview.Heading", background=[("active", BG_HOVER)])
         style.map("Treeview", background=[("selected", BG_SELECT)], foreground=[("selected", "#FFFFFF")])
         style.configure("Vertical.TScrollbar", background=BG_PANEL, troughcolor=BG_INPUT, bordercolor=BORDER_COLOR, arrowcolor=FG_MUTED)
     def setup_ui(self):
         gold_opts = dict(bg_color=ACCENT_GOLD, fg_color="#141417", hover_color=ACCENT_GOLD_HOVER,
-                         active_color=ACCENT_GOLD_PRESSED, font=("Segoe UI", 9, "bold"), radius=12)
+                         active_color=ACCENT_GOLD_PRESSED, font=ui_font(9, "bold"), radius=12)
         std_opts = dict(bg_color=BG_PANEL, fg_color=FG_TEXT, hover_color=BG_HOVER,
-                        active_color=BG_INPUT, font=("Segoe UI", 9), radius=12)
+                        active_color=BG_INPUT, font=ui_font(9), radius=12)
 
         # Barre 1 : Navigation, Création rapide, Couleur "Fait", Mode compact
         bar1 = tk.Frame(self.root, bg=BG_MAIN)
         bar1.pack(fill="x", padx=10, pady=(10, 5))
 
-        RoundedButton(bar1, text="◀ Préc.", width=74, command=lambda: self.navigate_marker(-1), **gold_opts).pack(side="left", padx=(0, 5))
-        RoundedButton(bar1, text="Suiv. ▶", width=74, command=lambda: self.navigate_marker(1), **gold_opts).pack(side="left", padx=(0, 10))
+        RoundedButton(bar1, text="◀ Prev.", width=74, command=lambda: self.navigate_marker(-1), **gold_opts).pack(side="left", padx=(0, 5))
+        RoundedButton(bar1, text="Next ▶", width=74, command=lambda: self.navigate_marker(1), **gold_opts).pack(side="left", padx=(0, 10))
 
-        ttk.Label(bar1, text="Créer :").pack(side="left", padx=(2, 4))
+        ttk.Label(bar1, text="Create:").pack(side="left", padx=(2, 4))
         self.new_color = ttk.Combobox(bar1, values=COLORS, state="readonly", width=10)
         self.new_color.set("Red")
         self.new_color.pack(side="left", padx=(0, 6))
 
         RoundedButton(bar1, text="+ Timeline", width=88, command=lambda: self.add_marker_at_playhead("timeline"), **gold_opts).pack(side="left", padx=(0, 5))
-        RoundedButton(bar1, text="+ Clip actif", width=92, command=lambda: self.add_marker_at_playhead("clip"), **gold_opts).pack(side="left", padx=(0, 6))
-        RoundedButton(bar1, text="📋 Coller retours", width=116, command=self.paste_raw_feedback, **gold_opts).pack(side="left", padx=(0, 12))
+        RoundedButton(bar1, text="+ Active clip", width=92, command=lambda: self.add_marker_at_playhead("clip"), **gold_opts).pack(side="left", padx=(0, 6))
+        RoundedButton(bar1, text="📋 Paste feedback", width=116, command=self.paste_raw_feedback, **gold_opts).pack(side="left", padx=(0, 12))
 
-        ttk.Label(bar1, text="Couleur Fait :").pack(side="left")
+        ttk.Label(bar1, text="Done color:").pack(side="left")
         self.done_color_var = tk.StringVar(value=self.config.get("done_color", "Cream"))
         self.done_color_cb = ttk.Combobox(bar1, textvariable=self.done_color_var, values=COLORS, state="readonly", width=9)
         self.done_color_cb.pack(side="left", padx=(4, 10))
@@ -238,7 +261,7 @@ class MarkerManagerApp:
 
         self.topmost_var = tk.BooleanVar(value=self.config.get("topmost", True))
         self.root.attributes("-topmost", self.topmost_var.get())
-        ttk.Checkbutton(bar1, text="Épingler", variable=self.topmost_var,
+        ttk.Checkbutton(bar1, text="Pin", variable=self.topmost_var,
                         command=lambda: self.root.attributes("-topmost", self.topmost_var.get())).pack(side="right", padx=(0, 8))
 
         self.autorefresh_var = tk.BooleanVar(value=self.config.get("autorefresh", True))
@@ -250,21 +273,21 @@ class MarkerManagerApp:
 
         RoundedButton(self.bar2, text="↻", width=34, command=lambda: self.refresh_markers(force=True), **std_opts).pack(side="left", padx=(0, 8))
 
-        ttk.Label(self.bar2, text="Recherche :").pack(side="left")
+        ttk.Label(self.bar2, text="Search:").pack(side="left")
         self.search_var = tk.StringVar()
         self.search_var.trace_add("write", lambda *args: self.populate_tree())
         self.search_entry = ttk.Entry(self.bar2, textvariable=self.search_var, width=18)
         self.search_entry.pack(side="left", padx=(4, 10))
 
-        ttk.Label(self.bar2, text="Source :").pack(side="left")
-        self.source_filter = ttk.Combobox(self.bar2, values=["Tous", "Timeline", "Clips"], state="readonly", width=9)
-        self.source_filter.set("Tous")
+        ttk.Label(self.bar2, text="Source:").pack(side="left")
+        self.source_filter = ttk.Combobox(self.bar2, values=["All", "Timeline", "Clips"], state="readonly", width=9)
+        self.source_filter.set("All")
         self.source_filter.pack(side="left", padx=(4, 10))
         self.source_filter.bind("<<ComboboxSelected>>", lambda e: self.populate_tree())
 
-        ttk.Label(self.bar2, text="État :").pack(side="left")
-        self.state_filter = ttk.Combobox(self.bar2, values=["Tous", "À faire", "Faits"], state="readonly", width=8)
-        self.state_filter.set("Tous")
+        ttk.Label(self.bar2, text="Status:").pack(side="left")
+        self.state_filter = ttk.Combobox(self.bar2, values=["All", "To do", "Done"], state="readonly", width=8)
+        self.state_filter.set("All")
         self.state_filter.pack(side="left", padx=(4, 10))
         self.state_filter.bind("<<ComboboxSelected>>", lambda e: self.populate_tree())
 
@@ -276,8 +299,8 @@ class MarkerManagerApp:
 
         self.color_menu = tk.Menu(self.root, tearoff=0, bg=BG_PANEL, fg=FG_TEXT,
                                   activebackground=BG_HOVER, activeforeground=ACCENT_GOLD, bd=1)
-        self.color_menu.add_command(label="✓ Tout afficher", command=lambda: self.set_all_colors(True))
-        self.color_menu.add_command(label="✕ Tout masquer", command=lambda: self.set_all_colors(False))
+        self.color_menu.add_command(label="✓ Show all", command=lambda: self.set_all_colors(True))
+        self.color_menu.add_command(label="✕ Hide all", command=lambda: self.set_all_colors(False))
         self.color_menu.add_separator()
         for cname in COLORS:
             self.color_menu.add_checkbutton(
@@ -289,7 +312,7 @@ class MarkerManagerApp:
 
         RoundedButton(self.bar2, text="Export CSV", width=84, command=self.export_csv, **std_opts).pack(side="right", padx=(5, 0))
         RoundedButton(self.bar2, text="Import CSV", width=84, command=self.import_csv, **std_opts).pack(side="right", padx=(5, 0))
-        RoundedButton(self.bar2, text="🧹 Purger faits", width=102, command=self.purge_done_markers, **std_opts).pack(side="right")
+        RoundedButton(self.bar2, text="🧹 Purge done", width=102, command=self.purge_done_markers, **std_opts).pack(side="right")
 
         # Tableau principal
         self.tree_frame = ttk.Frame(self.root, padding=(10, 0, 10, 0))
@@ -297,11 +320,11 @@ class MarkerManagerApp:
 
         columns = ("done", "type", "tc", "color", "name", "note")
         self.tree = ttk.Treeview(self.tree_frame, columns=columns, show="headings", selectmode="extended")
-        self.tree.heading("done", text="FAIT")
+        self.tree.heading("done", text="DONE")
         self.tree.heading("type", text="TYPE")
         self.tree.heading("tc", text="TIMECODE")
-        self.tree.heading("color", text="COULEUR")
-        self.tree.heading("name", text="NOM / CLIP")
+        self.tree.heading("color", text="COLOR")
+        self.tree.heading("name", text="NAME / CLIP")
         self.tree.heading("note", text="NOTE")
 
         self.tree.column("done", width=48, anchor="center", stretch=False)
@@ -332,36 +355,36 @@ class MarkerManagerApp:
         # Menu contextuel clic droit
         self.context_menu = tk.Menu(self.root, tearoff=0, bg=BG_PANEL, fg=FG_TEXT,
                                     activebackground=BG_HOVER, activeforeground=ACCENT_GOLD)
-        self.context_menu.add_command(label="☑ Basculer état Fait / À faire", command=self.toggle_selected_done)
+        self.context_menu.add_command(label="☑ Toggle Done / To do", command=self.toggle_selected_done)
         self.context_menu.add_separator()
-        self.context_menu.add_command(label="🗑 Supprimer la sélection (Suppr)", command=self.delete_selected_markers)
+        self.context_menu.add_command(label="🗑 Delete selection (Del)", command=self.delete_selected_markers)
 
         # Zone d'édition en bas
-        self.edit_frame = ttk.LabelFrame(self.root, text=" MARQUEUR SÉLECTIONNÉ ", padding=10)
+        self.edit_frame = ttk.LabelFrame(self.root, text=" SELECTED MARKER ", padding=10)
         self.edit_frame.pack(fill="x", padx=10, pady=(8, 4))
 
         row1 = tk.Frame(self.edit_frame, bg=BG_PANEL)
         row1.pack(fill="x", pady=(0, 6))
 
-        self.compact_tc_lbl = ttk.Label(row1, text="--:--:--:--", style="Panel.TLabel", font=("Consolas", 10, "bold"), foreground=ACCENT_GOLD)
+        self.compact_tc_lbl = ttk.Label(row1, text="--:--:--:--", style="Panel.TLabel", font=mono_font(10, "bold"), foreground=ACCENT_GOLD)
         self.compact_tc_lbl.pack(side="left", padx=(0, 12))
 
-        ttk.Label(row1, text="Nom :", style="Panel.TLabel").pack(side="left")
+        ttk.Label(row1, text="Name:", style="Panel.TLabel").pack(side="left")
         self.edit_name = ttk.Entry(row1, width=26)
         self.edit_name.pack(side="left", padx=(4, 12))
 
-        ttk.Label(row1, text="Couleur :", style="Panel.TLabel").pack(side="left")
+        ttk.Label(row1, text="Color:", style="Panel.TLabel").pack(side="left")
         self.edit_color = ttk.Combobox(row1, values=COLORS, state="readonly", width=10)
         self.edit_color.pack(side="left", padx=(4, 10))
 
-        panel_btn_opts = dict(bg_color=BG_INPUT, fg_color=FG_TEXT, hover_color=BG_HOVER, active_color=BG_MAIN, font=("Segoe UI", 9), radius=12)
-        RoundedButton(row1, text="Appliquer", width=88, command=self.save_marker_changes, **gold_opts).pack(side="right", padx=(6, 0))
+        panel_btn_opts = dict(bg_color=BG_INPUT, fg_color=FG_TEXT, hover_color=BG_HOVER, active_color=BG_MAIN, font=ui_font(9), radius=12)
+        RoundedButton(row1, text="Apply", width=88, command=self.save_marker_changes, **gold_opts).pack(side="right", padx=(6, 0))
         RoundedButton(row1, text="📷 Still", width=76, command=self.grab_still, **panel_btn_opts).pack(side="right", padx=(6, 0))
-        RoundedButton(row1, text="Suppr.", width=72, command=self.delete_selected_markers, **panel_btn_opts).pack(side="right")
+        RoundedButton(row1, text="Delete", width=72, command=self.delete_selected_markers, **panel_btn_opts).pack(side="right")
 
         row2 = tk.Frame(self.edit_frame, bg=BG_PANEL)
         row2.pack(fill="x")
-        ttk.Label(row2, text="Note :", style="Panel.TLabel").pack(side="left")
+        ttk.Label(row2, text="Note:", style="Panel.TLabel").pack(side="left")
         self.edit_note = ttk.Entry(row2)
         self.edit_note.pack(side="left", fill="x", expand=True, padx=(6, 0))
         self.edit_note.bind("<Return>", lambda e: self.save_marker_changes())
@@ -369,18 +392,18 @@ class MarkerManagerApp:
         # Barre de statut tout en bas
         self.status_bar = ttk.Frame(self.root, padding=(10, 0, 10, 6))
         self.status_bar.pack(fill="x")
-        self.status_lbl = ttk.Label(self.status_bar, text="0 marqueur affiché", style="Status.TLabel")
+        self.status_lbl = ttk.Label(self.status_bar, text="0 markers shown", style="Status.TLabel")
         self.status_lbl.pack(side="left")
         ttk.Label(
             self.status_bar,
-            text="Clic sur ☐/☑ : Fait  •  Ctrl+F : Rechercher  •  Suppr : Supprimer  •  Alt+↑/↓ : Naviguer",
+            text="Click ☐/☑: Done  •  Ctrl+F: Search  •  Del: Delete  •  Alt+↑/↓: Navigate",
             style="Status.TLabel"
         ).pack(side="right")
     # --- Gestion du filtre multi-couleurs & compteurs ---
     def get_color_filter_label(self):
         active_count = sum(1 for v in self.color_vars.values() if v.get())
         total = len(COLORS)
-        return f"Couleurs ({active_count}/{total}) ▼"
+        return f"Colors ({active_count}/{total}) ▼"
 
     def update_color_menu_counts(self):
         counts = {c: 0 for c in COLORS}
@@ -462,7 +485,7 @@ class MarkerManagerApp:
             self.bar2.pack_forget()
             self.tree_frame.pack_forget()
             self.status_bar.pack_forget()
-            self.compact_btn.set_text("❐ Étendre")
+            self.compact_btn.set_text("❐ Expand")
             self.root.geometry("920x150")
             self.compact_mode = True
         else:
@@ -580,9 +603,9 @@ class MarkerManagerApp:
                 continue
             if src_f == "Clips" and not m["type"].startswith("Clip"):
                 continue
-            if state_f == "À faire" and m["done"]:
+            if state_f == "To do" and m["done"]:
                 continue
-            if state_f == "Faits" and not m["done"]:
+            if state_f == "Done" and not m["done"]:
                 continue
             if not self.color_vars.get(m["color"], tk.BooleanVar(value=True)).get():
                 continue
@@ -600,7 +623,7 @@ class MarkerManagerApp:
             ))
 
         self.status_lbl.configure(
-            text=f"{len(self.filtered_markers)} affiché(s) sur {len(self.markers_data)}  •  {done_count} fait(s)"
+            text=f"{len(self.filtered_markers)} shown of {len(self.markers_data)}  •  {done_count} done"
         )
 
         valid_prev = [pid for pid in prev_sel if self.tree.exists(pid)]
@@ -752,14 +775,14 @@ class MarkerManagerApp:
 
         if mode == "timeline":
             offset = abs_frame - self.timeline.GetStartFrame()
-            self.timeline.AddMarker(offset, color, "Note Color", "", 1, "")
+            self.timeline.AddMarker(offset, color, "Color Note", "", 1, "")
         else:
             item = self.timeline.GetCurrentVideoItem()
             if not item:
-                messagebox.showwarning("Aucun clip", "Aucun clip vidéo actif détecté sous la tête de lecture.")
+                messagebox.showwarning("No clip", "No active video clip detected under the playhead.")
                 return
             m_frame = item.GetLeftOffset() + (abs_frame - item.GetStart())
-            item.AddMarker(m_frame, color, "Note Plan", "", 1, "")
+            item.AddMarker(m_frame, color, "Shot Note", "", 1, "")
 
         self.refresh_markers(force=True)
 
@@ -769,7 +792,7 @@ class MarkerManagerApp:
         try:
             raw_text = self.root.clipboard_get()
         except tk.TclError:
-            messagebox.showwarning("Presse-papiers vide", "Copiez d'abord les retours du client (Ctrl+C).")
+            messagebox.showwarning("Clipboard empty", "Copy the client feedback first (Ctrl+C).")
             return
 
         fps = float(self.timeline.GetSetting("timelineFrameRate"))
@@ -813,28 +836,28 @@ class MarkerManagerApp:
             if not note_text:
                 note_text = "Retour client"
 
-            self.timeline.AddMarker(offset, color, "Retour Client", note_text, 1, "")
+            self.timeline.AddMarker(offset, color, "Client Feedback", note_text, 1, "")
             added += 1
 
         if added == 0:
             messagebox.showinfo(
-                "Aucun timecode détecté",
-                "Aucun timecode valide (HH:MM:SS:FF, HH:MM:SS ou MM:SS) n'a été trouvé dans le presse-papiers."
+                "No timecode found",
+                "No valid timecode (HH:MM:SS:FF, HH:MM:SS or MM:SS) was found in the clipboard."
             )
             return
 
         self.refresh_markers(force=True)
-        messagebox.showinfo("Import réussi", f"{added} retour(s) client ajouté(s) sur la timeline.")
+        messagebox.showinfo("Import successful", f"{added} client feedback item(s) added to the timeline.")
 
     def purge_done_markers(self):
         done_markers = [m for m in self.markers_data if m["done"]]
         if not done_markers:
-            messagebox.showinfo("Purge", "Aucun marqueur coché 'Fait' à supprimer.")
+            messagebox.showinfo("Purge", "No marker checked 'Done' to delete.")
             return
 
         if not messagebox.askyesno(
-            "Purger les marqueurs faits",
-            f"Supprimer définitivement les {len(done_markers)} marqueur(s) cochés 'Fait' ?"
+            "Purge done markers",
+            f"Permanently delete the {len(done_markers)} marker(s) checked 'Done'?"
         ):
             return
 
@@ -867,7 +890,7 @@ class MarkerManagerApp:
             return
 
         if len(targets) > 1:
-            if not messagebox.askyesno("Confirmation", f"Supprimer définitivement ces {len(targets)} marqueurs ?"):
+            if not messagebox.askyesno("Confirmation", f"Permanently delete these {len(targets)} markers?"):
                 return
 
         for m in targets:
@@ -886,18 +909,18 @@ class MarkerManagerApp:
     def export_csv(self):
         if not self.filtered_markers:
             return
-        path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("Fichier CSV", "*.csv")], title="Exporter les marqueurs")
+        path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV file", "*.csv")], title="Export markers")
         if not path:
             return
         with open(path, "w", newline="", encoding="utf-8-sig") as f:
             writer = csv.writer(f, delimiter=";")
-            writer.writerow(["Fait", "Type", "Timecode", "Couleur", "Nom", "Note"])
+            writer.writerow(["Done", "Type", "Timecode", "Color", "Name", "Note"])
             for m in self.filtered_markers:
-                writer.writerow(["Oui" if m["done"] else "Non", m["type"], m["tc"], m["color"], m["name"], m["note"]])
-        messagebox.showinfo("Export réussi", f"{len(self.filtered_markers)} marqueurs exportés.")
+                writer.writerow(["Yes" if m["done"] else "No", m["type"], m["tc"], m["color"], m["name"], m["note"]])
+        messagebox.showinfo("Export successful", f"{len(self.filtered_markers)} markers exported.")
 
     def import_csv(self):
-        path = filedialog.askopenfilename(filetypes=[("Fichier CSV", "*.csv")], title="Importer des marqueurs (Timecode;Couleur;Nom;Note)")
+        path = filedialog.askopenfilename(filetypes=[("CSV file", "*.csv")], title="Import markers (Timecode;Color;Name;Note)")
         if not path or not hasattr(self, "timeline"):
             return
         fps = float(self.timeline.GetSetting("timelineFrameRate"))
@@ -930,7 +953,7 @@ class MarkerManagerApp:
                 self.timeline.AddMarker(abs_frame - start_frame, col, name, note, 1, cdata)
                 count += 1
         self.refresh_markers(force=True)
-        messagebox.showinfo("Import terminé", f"{count} marqueurs ajoutés sur la timeline.")
+        messagebox.showinfo("Import complete", f"{count} markers added to the timeline.")
 
 if __name__ == "__main__":
     root = tk.Tk()
