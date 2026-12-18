@@ -115,22 +115,26 @@ Ouvrez votre projet, puis **Workspace > Scripts > Utility > ColorMarkerManager**
 DaVinci Resolve étant ouvert, double-cliquez sur `ColorMarkerManager.py` depuis n'importe quel dossier (Bureau, Documents…).
  
 > [!IMPORTANT]
-> Sur macOS et Linux, le script est configuré par défaut avec le chemin API de Windows. Pour le lancer hors de Resolve, ajoutez les chemins API DaVinci Resolve à la variable d'environnement `PYTHONPATH`.
+> Le script trouve automatiquement le chemin de l'API DaVinci Resolve sous Windows, macOS et Linux. Pour le lancer hors de Resolve sur macOS, définissez aussi la variable d'environnement `RESOLVE_SCRIPT_LIB` :
+>
+> ```bash
+> export RESOLVE_SCRIPT_LIB="/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so"
+> ```
  
 ---
  
 ## Fonctionnalités
  
-### ✅ Suivi des retours clients (« Fait / À faire »)
+### ✅ Suivi des retours clients (« Done / To do »)
  
 - **Validation en un clic :** la case `☐` d'une ligne passe à `☑`.
-- **Changement de couleur automatique :** le marqueur prend la couleur choisie dans le menu **Couleur Fait** (**Cream** par défaut) et la ligne se grise.
+- **Changement de couleur automatique :** le marqueur prend la couleur choisie dans le menu **Done color** (**Cream** par défaut) et la ligne se grise.
 - **Restauration intelligente :** la couleur d'origine est sauvegardée dans les métadonnées du marqueur (`customData`) et revient si vous décochez la case.
-- **Nettoyage rapide :** **🧹 Purger faits** supprime tous les marqueurs validés une fois la version exportée.
+- **Nettoyage rapide :** **🧹 Purge done** supprime tous les marqueurs validés une fois la version exportée.
  
 ### 📋 Import depuis le presse-papiers
  
-Copiez un message client (e-mail, Slack, WhatsApp…) contenant des timecodes, puis cliquez sur **📋 Coller retours**.
+Copiez un message client (e-mail, Slack, WhatsApp…) contenant des timecodes, puis cliquez sur **📋 Paste feedback**.
  
 - **Formats reconnus :** `HH:MM:SS:FF`, `HH:MM:SS` ou `MM:SS`, avec séparateurs `:` ou `;`.
 - **Décalage automatique :** des notes partant de `00:00:00` sont recalées sur une timeline démarrant à `01:00:00:00`.
@@ -142,23 +146,23 @@ Copiez un message client (e-mail, Slack, WhatsApp…) contenant des timecodes, p
 | **Synchronisation bidirectionnelle** | Un clic sur un marqueur du tableau déplace la tête de lecture à son timecode |
 | **Auto-sync** | La liste se met à jour toutes les 2 secondes selon les changements faits dans Resolve |
 | **+ Timeline** | Crée un marqueur de la couleur sélectionnée sur la timeline |
-| **+ Clip actif** | Crée un marqueur sur le plan vidéo sous la tête de lecture |
+| **+ Active clip** | Crée un marqueur sur le plan vidéo sous la tête de lecture |
 | **📷 Still** | Capture une image de référence dans la galerie (page Color) |
  
 ### 🔍 Recherche et filtres
  
-- **Couleurs ▼ :** affichez ou masquez chaque couleur, avec compteur en temps réel et raccourcis *Tout afficher* / *Tout masquer*.
+- **Colors ▼:** affichez ou masquez chaque couleur, avec compteur en temps réel et raccourcis *Show all* / *Hide all*.
 - **Filtres combinables :**
-  - **Source :** *Tous*, *Timeline*, *Clips*
-  - **État :** *Tous*, *À faire*, *Faits*
-  - **Recherche :** mot-clé ou timecode
+  - **Source:** *All*, *Timeline*, *Clips*
+  - **Status:** *All*, *To do*, *Done*
+  - **Search:** mot-clé ou timecode
  
 ### ✏️ Édition, suppression et CSV
  
 - **Édition directe :** double-cliquez sur la couleur, le nom ou la note, ou utilisez le panneau du bas.
-- **Suppression multiple :** sélectionnez avec <kbd>Ctrl</kbd> ou <kbd>Maj</kbd>, puis <kbd>Suppr</kbd>, clic droit ou bouton **Suppr.**
+- **Suppression multiple :** sélectionnez avec <kbd>Ctrl</kbd> ou <kbd>Maj</kbd>, puis <kbd>Suppr</kbd>, clic droit ou bouton **Delete**
 - **Mode Compact (`◱ Compact`) :** réduit la fenêtre en une fine barre d'outils flottante au-dessus de Resolve.
-- **CSV :** export et réimport des listes de marqueurs, statut *Fait / À faire* inclus.
+- **CSV :** export et réimport des listes de marqueurs, statut *Done / To do* inclus.
  
 ---
  
@@ -169,8 +173,8 @@ Copiez un message client (e-mail, Slack, WhatsApp…) contenant des timecodes, p
 | <kbd>Ctrl</kbd> + <kbd>F</kbd> | Placer le curseur dans la barre de recherche |
 | <kbd>Alt</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd> | Marqueur précédent / suivant |
 | <kbd>Suppr</kbd> | Supprimer le(s) marqueur(s) sélectionné(s) |
-| <kbd>Double-clic</kbd> | Éditer une cellule (Couleur, Nom, Note) |
-| <kbd>Clic droit</kbd> | Menu contextuel (Basculer Fait / Supprimer) |
+| <kbd>Double-clic</kbd> | Éditer une cellule (Color, Name, Note) |
+| <kbd>Clic droit</kbd> | Menu contextuel (Toggle Done / Delete) |
 | <kbd>Entrée</kbd> | Valider la modification du champ Note |
  
 ---
