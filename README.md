@@ -2,25 +2,25 @@
  
 # Color Marker Manager
  
-**Gestionnaire de marqueurs avancé à interface flottante pour DaVinci Resolve**<br>
-Conçu pour accélérer le montage, l'étalonnage et le suivi des retours clients timecodés.
+**Advanced floating-window marker manager for DaVinci Resolve**<br>
+Built to speed up editing, color grading and the tracking of timecoded client feedback.
  
 ![Python](https://img.shields.io/badge/Python-3.6%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![DaVinci Resolve](https://img.shields.io/badge/DaVinci%20Resolve-18%21%7C%2019%20%7C%2020-E5A93C?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-28282E?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-1FB558?style=for-the-badge)
 
-[🇬🇧 English](README.md) • 🇫🇷 **Français**
+🇬🇧 **English** • [🇫🇷 Français](README.fr.md)
  
 [Installation](#installation) •
-[Fonctionnalités](#fonctionnalités) •
-[Raccourcis](#raccourcis-clavier) •
-[Dépannage](#dépannage) •
-[Préférences](#sauvegarde-des-préférences)
+[Features](#features) •
+[Shortcuts](#keyboard-shortcuts) •
+[Troubleshooting](#troubleshooting) •
+[Preferences](#saving-preferences)
  
 <br>
  
-![Aperçu de l'interface](assets/preview.png)
+![Interface preview](assets/preview.png)
  
 </div>
  
@@ -28,36 +28,36 @@ Conçu pour accélérer le montage, l'étalonnage et le suivi des retours client
  
 ## Installation
  
-### 1. Prérequis
+### 1. Requirements
  
-| Logiciel | Détails |
+| Software | Details |
 | :--- | :--- |
-| **DaVinci Resolve Studio** | Recommandé pour le scripting externe |
-| **DaVinci Resolve** (gratuit) | Lancement uniquement depuis le menu *Workspace > Scripts* |
-| **Python 3.x** | Versions 3.6 à 3.12 recommandées, avec `tkinter` activé (inclus par défaut sur Windows et macOS) |
+| **DaVinci Resolve Studio** | Recommended for external scripting |
+| **DaVinci Resolve** (free) | Can only be launched from the *Workspace > Scripts* menu |
+| **Python 3.x** | Versions 3.6 to 3.12 recommended, with `tkinter` enabled (included by default on Windows and macOS) |
  
-### 2. Activer le scripting dans DaVinci Resolve
+### 2. Enable scripting in DaVinci Resolve
  
-1. Ouvrez **DaVinci Resolve**.
-2. Allez dans **DaVinci Resolve > Préférences > Système > Général**.
-3. Réglez **External scripting using** sur **Local**.
-4. Cliquez sur **Enregistrer**, puis redémarrez DaVinci Resolve.
+1. Open **DaVinci Resolve**.
+2. Go to **DaVinci Resolve > Preferences > System > General**.
+3. Set **External scripting using** to **Local**.
+4. Click **Save**, then restart DaVinci Resolve.
  
-### 3. Copier le script
+### 3. Copy the script
  
-Copiez `ColorMarkerManager.py` dans le dossier correspondant à votre système. Il apparaîtra dans **Workspace > Scripts > Utility**.
+Copy `ColorMarkerManager.py` into the folder matching your system. It will appear under **Workspace > Scripts > Utility**.
  
 <details>
 <summary><b>Windows</b></summary>
 <br>
  
-Tous les utilisateurs (recommandé) :
+All users (recommended):
  
 ```text
 C:\ProgramData\Blackmagic Design\DaVinci Resolve\Fusion\Scripts\Utility\
 ```
  
-Utilisateur actuel uniquement :
+Current user only:
  
 ```text
 %APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\
@@ -69,13 +69,13 @@ Utilisateur actuel uniquement :
 <summary><b>macOS</b></summary>
 <br>
  
-Tous les utilisateurs (recommandé) :
+All users (recommended):
  
 ```text
 /Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/
 ```
  
-Utilisateur actuel uniquement :
+Current user only:
  
 ```text
 ~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/
@@ -87,15 +87,15 @@ Utilisateur actuel uniquement :
 <summary><b>Linux</b></summary>
 <br>
  
-Tous les utilisateurs (recommandé) :
+All users (recommended):
  
 ```text
 /opt/resolve/Fusion/Scripts/Utility/
 ```
  
-Selon votre distribution, le chemin peut être `/home/resolve/Fusion/Scripts/Utility/`.
+Depending on your distribution, the path may be `/home/resolve/Fusion/Scripts/Utility/`.
  
-Utilisateur actuel uniquement :
+Current user only:
  
 ```text
 ~/.local/share/DaVinciResolve/Fusion/Scripts/Utility/
@@ -104,90 +104,90 @@ Utilisateur actuel uniquement :
 </details>
  
 > [!NOTE]
-> Si le sous-dossier `Utility` n'existe pas, créez-le manuellement.
+> If the `Utility` subfolder does not exist, create it manually.
  
-### 4. Lancer l'outil
+### 4. Launch the tool
  
-**Méthode A : depuis DaVinci Resolve (recommandé)**<br>
-Ouvrez votre projet, puis **Workspace > Scripts > Utility > ColorMarkerManager**.
+**Method A: from DaVinci Resolve (recommended)**<br>
+Open your project, then **Workspace > Scripts > Utility > ColorMarkerManager**.
  
-**Méthode B : en application externe (Windows)**<br>
-DaVinci Resolve étant ouvert, double-cliquez sur `ColorMarkerManager.py` depuis n'importe quel dossier (Bureau, Documents…).
+**Method B: as an external application (Windows)**<br>
+With DaVinci Resolve open, double-click `ColorMarkerManager.py` from any folder (Desktop, Documents…).
  
 > [!IMPORTANT]
-> Sur macOS et Linux, le script est configuré par défaut avec le chemin API de Windows. Pour le lancer hors de Resolve, ajoutez les chemins API DaVinci Resolve à la variable d'environnement `PYTHONPATH`.
+> On macOS and Linux, the script is configured by default with the Windows API path. To launch it outside Resolve, add the DaVinci Resolve API paths to the `PYTHONPATH` environment variable.
  
 ---
  
-## Fonctionnalités
+## Features
  
-### ✅ Suivi des retours clients (« Fait / À faire »)
+### ✅ Client feedback tracking ("Done / To do")
  
-- **Validation en un clic :** la case `☐` d'une ligne passe à `☑`.
-- **Changement de couleur automatique :** le marqueur prend la couleur choisie dans le menu **Couleur Fait** (**Cream** par défaut) et la ligne se grise.
-- **Restauration intelligente :** la couleur d'origine est sauvegardée dans les métadonnées du marqueur (`customData`) et revient si vous décochez la case.
-- **Nettoyage rapide :** **🧹 Purger faits** supprime tous les marqueurs validés une fois la version exportée.
+- **One-click validation:** a row's `☐` box turns into `☑`.
+- **Automatic color change:** the marker takes the color chosen in the **Done color** menu (**Cream** by default) and the row is greyed out.
+- **Smart restore:** the original color is saved in the marker's metadata (`customData`) and comes back if you uncheck the box.
+- **Quick cleanup:** **🧹 Purge done** deletes all validated markers once the version has been exported.
  
-### 📋 Import depuis le presse-papiers
+### 📋 Import from the clipboard
  
-Copiez un message client (e-mail, Slack, WhatsApp…) contenant des timecodes, puis cliquez sur **📋 Coller retours**.
+Copy a client message (e-mail, Slack, WhatsApp…) containing timecodes, then click **📋 Paste feedback**.
  
-- **Formats reconnus :** `HH:MM:SS:FF`, `HH:MM:SS` ou `MM:SS`, avec séparateurs `:` ou `;`.
-- **Décalage automatique :** des notes partant de `00:00:00` sont recalées sur une timeline démarrant à `01:00:00:00`.
+- **Recognized formats:** `HH:MM:SS:FF`, `HH:MM:SS` or `MM:SS`, with `:` or `;` separators.
+- **Automatic offset:** notes starting at `00:00:00` are shifted to fit a timeline starting at `01:00:00:00`.
  
-### 🎯 Navigation et création rapide
+### 🎯 Navigation and quick creation
  
-| Fonction | Description |
+| Feature | Description |
 | :--- | :--- |
-| **Synchronisation bidirectionnelle** | Un clic sur un marqueur du tableau déplace la tête de lecture à son timecode |
-| **Auto-sync** | La liste se met à jour toutes les 2 secondes selon les changements faits dans Resolve |
-| **+ Timeline** | Crée un marqueur de la couleur sélectionnée sur la timeline |
-| **+ Clip actif** | Crée un marqueur sur le plan vidéo sous la tête de lecture |
-| **📷 Still** | Capture une image de référence dans la galerie (page Color) |
+| **Two-way sync** | Clicking a marker in the table moves the playhead to its timecode |
+| **Auto-sync** | The list refreshes every 2 seconds according to changes made in Resolve |
+| **+ Timeline** | Creates a marker of the selected color on the timeline |
+| **+ Active clip** | Creates a marker on the video clip under the playhead |
+| **📷 Still** | Captures a reference frame into the gallery (Color page) |
  
-### 🔍 Recherche et filtres
+### 🔍 Search and filters
  
-- **Couleurs ▼ :** affichez ou masquez chaque couleur, avec compteur en temps réel et raccourcis *Tout afficher* / *Tout masquer*.
-- **Filtres combinables :**
-  - **Source :** *Tous*, *Timeline*, *Clips*
-  - **État :** *Tous*, *À faire*, *Faits*
-  - **Recherche :** mot-clé ou timecode
+- **Colors ▼:** show or hide each color, with a live counter and *Show all* / *Hide all* shortcuts.
+- **Combinable filters:**
+  - **Source:** *All*, *Timeline*, *Clips*
+  - **Status:** *All*, *To do*, *Done*
+  - **Search:** keyword or timecode
  
-### ✏️ Édition, suppression et CSV
+### ✏️ Editing, deletion and CSV
  
-- **Édition directe :** double-cliquez sur la couleur, le nom ou la note, ou utilisez le panneau du bas.
-- **Suppression multiple :** sélectionnez avec <kbd>Ctrl</kbd> ou <kbd>Maj</kbd>, puis <kbd>Suppr</kbd>, clic droit ou bouton **Suppr.**
-- **Mode Compact (`◱ Compact`) :** réduit la fenêtre en une fine barre d'outils flottante au-dessus de Resolve.
-- **CSV :** export et réimport des listes de marqueurs, statut *Fait / À faire* inclus.
+- **Direct editing:** double-click the color, name or note, or use the bottom panel.
+- **Multiple deletion:** select with <kbd>Ctrl</kbd> or <kbd>Shift</kbd>, then <kbd>Del</kbd>, right-click or the **Delete** button.
+- **Compact mode (`◱ Compact`):** shrinks the window into a slim floating toolbar above Resolve.
+- **CSV:** export and re-import marker lists, *Done / To do* status included.
  
 ---
  
-## Raccourcis clavier
+## Keyboard shortcuts
  
-| Raccourci | Action |
+| Shortcut | Action |
 | :--- | :--- |
-| <kbd>Ctrl</kbd> + <kbd>F</kbd> | Placer le curseur dans la barre de recherche |
-| <kbd>Alt</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd> | Marqueur précédent / suivant |
-| <kbd>Suppr</kbd> | Supprimer le(s) marqueur(s) sélectionné(s) |
-| <kbd>Double-clic</kbd> | Éditer une cellule (Couleur, Nom, Note) |
-| <kbd>Clic droit</kbd> | Menu contextuel (Basculer Fait / Supprimer) |
-| <kbd>Entrée</kbd> | Valider la modification du champ Note |
+| <kbd>Ctrl</kbd> + <kbd>F</kbd> | Put the cursor in the search bar |
+| <kbd>Alt</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd> | Previous / next marker |
+| <kbd>Del</kbd> | Delete the selected marker(s) |
+| <kbd>Double-click</kbd> | Edit a cell (Color, Name, Note) |
+| <kbd>Right-click</kbd> | Context menu (Toggle Done / Delete) |
+| <kbd>Enter</kbd> | Confirm the edit of the Note field |
  
 ---
  
-## Dépannage
+## Troubleshooting
  
-### « Impossible de se connecter à DaVinci Resolve »
+### "Unable to connect to DaVinci Resolve"
  
-1. Vérifiez qu'un projet **et** une timeline sont ouverts.
-2. Vérifiez que **External scripting using** est réglé sur **Local** (et non *None*).
-3. Avec la version gratuite (non Studio), lancez impérativement le script depuis **Workspace > Scripts > Utility**.
+1. Check that a project **and** a timeline are open.
+2. Check that **External scripting using** is set to **Local** (not *None*).
+3. With the free version (non-Studio), you must launch the script from **Workspace > Scripts > Utility**.
  
-## Sauvegarde des préférences
+## Saving preferences
  
-À la fermeture de la fenêtre, ces réglages sont enregistrés dans `~/.resolve_marker_manager.json` :
+When the window is closed, these settings are saved to `~/.resolve_marker_manager.json`:
  
-- position et taille de la fenêtre ;
-- couleurs masquées ;
-- couleur « Fait » ;
-- épinglage.
+- window position and size;
+- hidden colors;
+- "Done" color;
+- pinning.
