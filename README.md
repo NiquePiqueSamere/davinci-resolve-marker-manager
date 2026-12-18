@@ -115,7 +115,11 @@ Open your project, then **Workspace > Scripts > Utility > ColorMarkerManager**.
 With DaVinci Resolve open, double-click `ColorMarkerManager.py` from any folder (Desktop, Documents…).
  
 > [!IMPORTANT]
-> On macOS and Linux, the script is configured by default with the Windows API path. To launch it outside Resolve, add the DaVinci Resolve API paths to the `PYTHONPATH` environment variable.
+> The script finds the DaVinci Resolve API path automatically on Windows, macOS and Linux. To launch it outside Resolve on macOS, also define the `RESOLVE_SCRIPT_LIB` environment variable:
+>
+> ```bash
+> export RESOLVE_SCRIPT_LIB="/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so"
+> ```
  
 ---
  
