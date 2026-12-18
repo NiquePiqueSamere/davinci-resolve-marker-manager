@@ -9,6 +9,8 @@ Conçu pour accélérer le montage, l'étalonnage et le suivi des retours client
 ![DaVinci Resolve](https://img.shields.io/badge/DaVinci%20Resolve-18%21%7C%2019%20%7C%2020-E5A93C?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-28282E?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-1FB558?style=for-the-badge)
+
+[🇬🇧 English](README.md) • 🇫🇷 **Français**
  
 [Installation](#installation) •
 [Fonctionnalités](#fonctionnalités) •
@@ -189,4 +191,3 @@ Copiez un message client (e-mail, Slack, WhatsApp…) contenant des timecodes, p
 - couleurs masquées ;
 - couleur « Fait » ;
 - épinglage.
- 
