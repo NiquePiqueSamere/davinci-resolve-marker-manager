@@ -233,4 +233,4 @@ La liste se rafraîchit toutes les 2 secondes, mais pas tant que le curseur est 
 
 ## Remerciements
 
-Un grand merci à **Xabier Elkorobarrutia** pour tous ses tests des outils et tous ses retours.
+Un grand merci à **Xabier Elkorobarrutia** pour tous ses tests de l'outil et tous ses retours.
