@@ -233,4 +233,4 @@ When the window is closed, these settings are saved to `~/.resolve_marker_manage
 
 ## Thanks
 
-A big thank you to **Xabier Elkorobarrutia** for all his tests of the tools and all his feedback.
+A big thank you to **Xabier Elkorobarrutia** for all his tests of the tool and all his feedback.
